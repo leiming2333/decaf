@@ -1,5 +1,7 @@
 # account-ledger — Java `AccountLedger` 的 Rust 等价实现
 
+[English](README.md) | **简体中文**
+
 本工程是「Java → Rust 结构化重构流水线」中 **Step 2：Rust 代码实现** 的产物。
 
 - 输入：`../java-in/AccountLedger.java`（135 行）

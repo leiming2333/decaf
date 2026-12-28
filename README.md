@@ -1,5 +1,7 @@
 # decaf
 
+**English** | [简体中文](README.zh-CN.md)
+
 **Caffeine-free Java.**
 
 A Java ledger's observable behaviour — `BigDecimal` HALF_UP rounding, `synchronized`
@@ -128,7 +130,9 @@ Documented rather than hidden.
 .
 ├── LICENSE                   # MIT
 ├── PROMPT.md                 # the driving prompt, formalised
-├── README.md                 # this file
+├── README.md                 # this file (English)
+├── README.zh-CN.md           # 中文说明
+├── .gitattributes            # pins golden.txt to LF, never rewrite it
 ├── java-in/                  # Java source + recorded golden output
 ├── report/
 │   ├── 01-mapping.md         # Step 1: translation mapping (Chinese)
@@ -148,82 +152,3 @@ Documented rather than hidden.
 ## License
 
 MIT — see [LICENSE](LICENSE).
-
----
-
-# 中文说明
-
-## 这是什么
-
-把一个 Java 账本类的**可观测行为**——`BigDecimal` 的 HALF_UP 舍入、`synchronized` 互斥、
-`Optional` 三态语义、`ZoneId` 时间格式化——用零第三方依赖的 Rust 重写，并与原 Java 程序
-做**逐字节**比对验证。
-
-名字就是论点：Java 是咖啡，`decaf` 是抽掉定义性成分的咖啡——同样的味道，不需要运行时。
-
-## 快速开始
-
-```powershell
-cd rust-port
-
-cargo run                                   # 输出 11 行 / 206 字节 golden 基准
-cargo test                                  # 56 个测试
-cargo clippy --all-targets -- -D warnings   # 门禁：必须零警告
-```
-
-**金额必须以字符串传入，不能传数字。** 因为 Java 的 `signum()` 校验作用于原始值：`0.001`
-会被判为正数而放行、随后存成 `0.00`；并且错误消息要回显原始文本
-（`amount must be positive: -0.01`）。先转成数字再传，这两件事都无法复现。
-
-## 验收结果
-
-`debug` 与 `release` 双模式实测：构建通过、**56 个测试全过**、`cargo clean` 后 clippy
-**零警告**、二进制输出与 golden **206 字节完全相同**（SHA-256 一致）。
-
-## 三个容易翻车的点
-
-1. **`f64` 会静默算错金额**：实测 `1.005→1.01`、`2.675→2.68`，用浮点会各差一分，
-   `balanceA` 直接崩成 `12.00`。故全程用 `i64` 分。
-2. **校验符号必须在量化之前**：否则 `0.001` 会被错误拒绝，而 Java 是放行的。
-3. **校验顺序错误测不出来**：三条错误消息各只违反一个条件，顺序写错后 56 个测试
-   **仍然全绿**。必须用多重违规用例（如 `record("", "-0.01", -5)` 必须报 accountId）才能钉死。
-
-## 一个关于测试的教训
-
-并发测试原本在变异测试下**全部存活**——删掉 `checked_add`、拆开临界区都不报错。原因是断言比较的
-全是**可交换量**（排序后的序号集合、条数、求和）。加入不可交换断言后，拆临界区的变异被 5/5 捕获。
-
-> 测试通过，不等于测试有效。
-
-## 与 Java 的已知差异
-
-| 项 | Java | 本工程 | 原因 |
-|---|---|---|---|
-| `totalEntries()` 溢出 | `int` 超 2^31 静默回绕 | `usize` + `CountOverflow` | 修复缺陷而非复刻 |
-| 时区历史 | 完整 IANA 规则（1986–1991 有夏令时） | 固定 `+08:00` | 契约收窄至 1992-01-01 起 |
-| 非法金额文本 | `NumberFormatException` | `MalformedAmount` 变体 | 与溢出分离，便于诊断 |
-| 并发原语 | `synchronized`（全互斥） | `RwLock`（多读并发） | 语义无害；偏离已记录 |
-| 超过 9999 的年份 | `+292278994-08-17` | `292278994-08-17` | 未实现 ISO 8601 扩展年份符号 |
-
-## 目录结构
-
-```text
-.
-├── LICENSE                   # MIT
-├── PROMPT.md                 # 固化的核心提示词
-├── README.md                 # 本文件
-├── java-in/                  # Java 源码 + 录制的 golden 输出
-├── report/
-│   ├── 01-mapping.md         # Step 1：翻译映射说明
-│   └── 03-verification.md    # Step 3：对抗性审查报告
-├── rust-port/                # Step 2：Rust 工程
-│   ├── README.md             # 英文文档
-│   ├── README.zh-CN.md       # 中文文档
-│   ├── src/
-│   └── tests/golden.rs
-└── usability-check/          # 外部消费者，证明 API 可用
-```
-
-## 许可证
-
-MIT，见 [LICENSE](LICENSE)。
