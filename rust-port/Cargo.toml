@@ -1,0 +1,49 @@
+[package]
+name = "account-ledger"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+description = "Caffeine-free Java: BigDecimal and synchronized ledger semantics, rebuilt in safe Rust"
+license = "MIT"
+repository = "https://github.com/leiming2333/decaf"
+readme = "README.md"
+keywords = ["java", "migration", "fixed-point", "ledger", "golden-test"]
+categories = ["finance"]
+
+# 目标：lib + bin 结构。
+#   lib  —— 可被其他 crate 复用，并承载全部单元测试；
+#   bin  —— 演示入口，输出与 Java 程序逐字节对齐的 golden 基准。
+[lib]
+name = "account_ledger"
+path = "src/lib.rs"
+
+[[bin]]
+name = "account-ledger"
+path = "src/main.rs"
+
+# 依赖清单：**空**（std-only）。
+# 原因：目标环境 crates.io（index.crates.io / static.crates.io）的 HTTPS 不可达。
+# 因此本工程不引入 thiserror / chrono / rust_decimal，
+# 而是在 error.rs 里手写 Display + std::error::Error、在 datetime.rs 里手写固定 +8 偏移。
+[dependencies]
+
+# 采用 lints 表集中声明，让 `cargo clippy -- -D warnings` 与本表保持一致。
+[lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+# 提示词硬性要求业务代码零 unwrap()：
+#   * 业务代码（lib/bin 的非测试编译）→ unwrap / expect 一律视为错误；
+#   * 测试代码（#[cfg(test)] 与 tests/）→ 允许 expect("说明")，这是提示词明确许可的写法。
+#
+# 为什么两条都开：`cargo clippy --all-targets` 会把 `#[cfg(test)]` 也算进检查，
+# 而提示词允许测试用 `expect("说明")`。二者的冲突不在 lint 配置层解决，
+# 而在源码里用 `#![cfg_attr(test, allow(clippy::expect_used))]` 精确豁免
+# 测试编译（见 src/lib.rs）。集成测试是独立 crate 根，另在 tests/golden.rs
+# 首行单独 `#![allow(clippy::expect_used)]`。
+#
+# 曾经的配置只有 unwrap_used，导致业务代码里的 expect() 完全绕过门禁
+# （report/03-verification.md §8 D-8 实测 exit 0）。
+unwrap_used = "warn"
+expect_used = "warn"

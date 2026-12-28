@@ -1,0 +1,8 @@
+[package]
+name = "usability-check"
+version = "0.1.0"
+edition = "2021"
+
+# 以 path 依赖方式引用被测工程 —— 这正是「别的项目能不能用」的最真实检验。
+[dependencies]
+account-ledger = { path = "../rust-port" }

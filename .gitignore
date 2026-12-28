@@ -1,0 +1,31 @@
+# ---- Rust build artifacts ----
+target/
+**/target/
+
+# ---- Java build artifacts ----
+*.class
+java-in/out/
+
+# ---- Editor / OS noise ----
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# ---- Verification scratch ----
+verify-tmp/
+usability-check/target/
+
+# ---- Unrelated local files in this workspace ----
+# The repository root is also the agent workspace, so it contains personal
+# scratch files. They are excluded defensively: never publish these.
+.agy-home/
+.dsh-cli-install/
+birthday/
+cleanup-*.ps1
+cleanup-*.log
+清理删除清单.log
+C盘清理报告.md
+netprobe.mjs
+doc_text.txt

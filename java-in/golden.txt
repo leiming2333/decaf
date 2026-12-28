@@ -1,0 +1,11 @@
+seq1=1
+seq2=2
+seq3=3
+balanceA=12.01
+balanceB=7.50
+balanceZ=<none>
+time=2025-01-01 00:00:00
+total=3
+err1=accountId must not be empty
+err2=amount must be positive: -0.01
+err3=epochMillis must not be negative
