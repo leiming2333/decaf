@@ -1,0 +1,17 @@
+# Normalise text to LF everywhere, so that cloning on Windows with
+# `core.autocrlf=true` cannot silently rewrite the sources.
+* text=auto eol=lf
+
+*.rs      text eol=lf
+*.toml    text eol=lf
+*.md      text eol=lf
+*.java    text eol=lf
+*.txt     text eol=lf
+*.ps1     text eol=crlf
+*.bat     text eol=crlf
+
+# The golden baseline is compared byte for byte against a program's stdout.
+# Marking it `-text` guarantees git never converts it, on any platform.
+# Without this line a Windows clone turns it into 217 bytes (CRLF) and every
+# manual comparison against it reports a spurious mismatch.
+java-in/golden.txt -text
